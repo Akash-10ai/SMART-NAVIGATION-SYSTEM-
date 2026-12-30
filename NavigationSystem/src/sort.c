@@ -9,6 +9,8 @@ static void swap(Location *a, Location *b) {
 }
 
 static int partitionByName(Location arr[], int low, int high) {
+    /* middle element as pivot: sorted input no longer hits the O(n^2) case */
+    swap(&arr[low + (high - low) / 2], &arr[high]);
     char *pivot = arr[high].name;
     int i = low - 1;
     for (int j = low; j < high; j++) {
@@ -31,6 +33,7 @@ void quicksortByName(Location arr[], int low, int high) {
 }
 
 static int partitionById(Location arr[], int low, int high) {
+    swap(&arr[low + (high - low) / 2], &arr[high]);
     int pivot = arr[high].id;
     int i = low - 1;
     for (int j = low; j < high; j++) {

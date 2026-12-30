@@ -71,7 +71,7 @@ int main(void) {
             case 1: {
                 char name[MAX_NAME_LEN];
                 utils_readLine("Enter location name: ", name, sizeof(name));
-                if (strlen(name) == 0) { printf("Name cannot be empty.\n"); break; }
+                if (!graph_isValidName(name)) { printf("Name cannot be empty or contain '|'.\n"); break; }
                 int id = graph_addLocation(&g, name);
                 if (id == -1) { printf("Location limit reached.\n"); break; }
                 OpRecord rec;
@@ -87,7 +87,9 @@ int main(void) {
                 int id = utils_readInt("Enter location ID to update: ");
                 char name[MAX_NAME_LEN];
                 utils_readLine("Enter new name: ", name, sizeof(name));
-                if (graph_updateLocation(&g, id, name))
+                if (!graph_isValidName(name))
+                    printf("Name cannot be empty or contain '|'.\n");
+                else if (graph_updateLocation(&g, id, name))
                     printf("Location updated.\n");
                 else
                     printf("Location ID %d not found.\n", id);
@@ -108,7 +110,10 @@ int main(void) {
                 int src = utils_readInt("Enter source location ID: ");
                 int dest = utils_readInt("Enter destination location ID: ");
                 int weight = utils_readInt("Enter road distance (km): ");
-                if (weight <= 0) { printf("Distance must be positive.\n"); break; }
+                if (weight <= 0 || weight > MAX_DISTANCE) {
+                    printf("Distance must be between 1 and %d km.\n", MAX_DISTANCE);
+                    break;
+                }
                 if (graph_addRoad(&g, src, dest, weight)) {
                     OpRecord rec;
                     strcpy(rec.action, "ADD_ROAD");
@@ -168,6 +173,12 @@ int main(void) {
                     printf("Nothing to undo.\n");
                     break;
                 }
+                /* a later delete may already have removed what this record added */
+                if (graph_findIndexById(&g, rec.id1) == -1 ||
+                    (rec.id2 != -1 && graph_findIndexById(&g, rec.id2) == -1)) {
+                    printf("Nothing to undo: that location has since been deleted.\n");
+                    break;
+                }
                 if (strcmp(rec.action, "ADD_LOC") == 0) {
                     graph_deleteLocation(&g, rec.id1);
                     printf("Undo: removed location \"%s\" (ID %d).\n", rec.name, rec.id1);
@@ -192,8 +203,8 @@ int main(void) {
                 else printf("Failed to save data.\n");
                 break;
             case 14:
-                fileio_save(&g);
-                printf("Data saved. Goodbye!\n");
+                if (fileio_save(&g)) printf("Data saved. Goodbye!\n");
+                else printf("Warning: data was NOT saved.\n");
                 break;
             default:
                 printf("Invalid choice. Please select 1-14.\n");

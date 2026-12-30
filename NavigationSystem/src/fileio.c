@@ -34,8 +34,9 @@ int fileio_save(Graph *g) {
         }
     }
 
-    fclose(fp);
-    return 1;
+    int failed = ferror(fp);
+    if (fclose(fp) != 0) failed = 1;
+    return !failed;
 }
 
 int fileio_load(Graph *g) {

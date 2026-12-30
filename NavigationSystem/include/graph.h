@@ -1,10 +1,12 @@
 #ifndef GRAPH_H
 #define GRAPH_H
 
+#include <limits.h>
 #include "location.h"
 
 #define MAX_LOCATIONS 100
-#define INF 999999
+#define INF INT_MAX
+#define MAX_DISTANCE 100000  /* km per road; keeps path sums within int */
 
 /* Adjacency list node - a road from one location to a neighboring one.
    Dynamic Memory Allocation requirement: allocated/freed at runtime. */
@@ -22,6 +24,7 @@ typedef struct {
 } Graph;
 
 void graph_init(Graph *g);
+int  graph_isValidName(const char *name);
 int  graph_addLocation(Graph *g, const char *name);
 int  graph_findIndexById(Graph *g, int id);
 int  graph_findIndexByName(Graph *g, const char *name);
